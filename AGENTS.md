@@ -1,5 +1,34 @@
 # Agent guide
 
+## Set up for a user
+
+Goal: the user's Python project can `from atomic_write import write_text, write_json` and replace files without ever leaving a half-written one. This is a library, so "working" means the check below runs with the project's own interpreter. Nothing here needs the person except knowing which project.
+
+1. Check what is present.
+   - Find the project (the folder with `pyproject.toml` or `requirements.txt`); if the user did not say which, ask: "어느 프로젝트에 넣을까요? 폴더 위치를 알려주세요." Do not install into the system Python.
+   - `uv --version` prints a version. If not: `curl -LsSf https://astral.sh/uv/install.sh | sh`, then `export PATH="$HOME/.local/bin:$PATH"`.
+   - The project's interpreter is Python 3.9 or newer; no venv yet: `uv venv` in the project folder.
+2. Install into the project. The PyPI name is `feno-atomic-write` (the import name stays `atomic_write`; `pip install atomic-write` is a different, unrelated package):
+   `uv add feno-atomic-write` (uv-managed project) or `uv pip install feno-atomic-write` (plain venv). No dependencies.
+3. Prove it, in a scratch directory (`cd $(mktemp -d)`), with the project's interpreter:
+   ```sh
+   python - <<'PY'
+   import os
+   from atomic_write import write_text
+   write_text("owner.lock", "4242", overwrite=False)
+   try:
+       write_text("owner.lock", "5151", overwrite=False)
+   except FileExistsError as error:
+       print("FileExistsError:", error.filename)
+   print(open("owner.lock").read(), sorted(os.listdir(".")))
+   PY
+   ```
+   Success prints `FileExistsError: owner.lock`, then `4242 ['owner.lock']`. Delete the scratch directory afterwards.
+4. If it fails, in this order:
+   - `ModuleNotFoundError: atomic_write`: the install used another interpreter, or you installed the unrelated `atomic-write` package; install `feno-atomic-write` into the interpreter you run.
+   - `externally-managed-environment` from pip: you used the system Python; use the project's venv.
+   - An `ImportError` naming a function: the other package's API; uninstall it and install `feno-atomic-write`.
+
 ## Layout
 
 - `python/atomic_write/__init__.py`: the whole library. Every function delegates to
