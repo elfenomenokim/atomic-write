@@ -38,6 +38,8 @@
     ".github/workflows/opencode-review.yml",
     ".github/workflows/claude.yml",
     ".github/workflows/tests.yml",
-    "docs/logo.svg"
+    "docs/logo.svg",
+    "docs/social.json",
+    "docs/social.png"
   ]
 }
