@@ -36,7 +36,7 @@ Goal: the user's Python project can `from atomic_write import write_text, write_
 - `tests/test_atomic_write.py`: the contract suite. It runs in under a second and
   needs nothing but the standard library and pytest.
 - `pyproject.toml`: packaging. `package-dir` points at `python/`.
-- `docs/diagrams/`: Mermaid sources and light/dark SVG output used by the README.
+- `docs/diagrams/`: the README picture (PNG, SVG for older links) and its description (JSON).
 - `public.json`: the file list exported to the public repository.
 
 ## Test
@@ -99,4 +99,4 @@ tests, or a renamed private helper.
 - Do not publish to PyPI or create the public repository without owner review.
 - Do not put real home paths, hostnames, credentials or account data in the README,
   the diagrams or the tests.
-- Do not regenerate diagram SVGs by hand; render them with `mmdc` from the `.mmd`.
+- Do not edit the picture files by hand; the maintainer draws them from the JSON description.

@@ -1,0 +1,46 @@
+{
+ "out": "write-path{ko}.{theme}",
+ "width": 560,
+ "accent": ["#334155", "#A9B8CF"],
+ "stack": [
+  {
+   "box": ["New content", "새 내용"],
+   "look": "accent"
+  },
+  {
+   "arrow": ""
+  },
+  {
+   "box": ["Written to a temporary file", "임시 파일에 먼저 씀"],
+   "note": ["in the same folder, down to the disk", "같은 폴더에, 디스크까지"]
+  },
+  {
+   "cols": [
+    [
+     {
+      "arrow": ["all written", "다 씀"]
+     },
+     {
+      "box": ["Your file is replaced", "파일을 바꿈"],
+      "note": ["in one step", "한 번에"],
+      "look": "soft"
+     }
+    ],
+    [
+     {
+      "arrow": ["it fails", "실패"]
+     },
+     {
+      "box": ["Your file stays", "파일은 그대로"],
+      "note": ["the temporary one goes", "임시 파일만 지움"],
+      "look": "dashed"
+     }
+    ]
+   ]
+  },
+  {
+   "text": ["Nobody ever reads half a file.", "반만 써진 파일을 읽는 일은 없습니다."],
+   "strong": true
+  }
+ ]
+}

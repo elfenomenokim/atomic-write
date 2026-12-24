@@ -18,8 +18,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/atomic-write/main/docs/diagrams/write-path.ko.dark.svg">
-    <img src="https://raw.githubusercontent.com/elfenomenokim/atomic-write/main/docs/diagrams/write-path.ko.light.svg" width="640" alt="쓰기는 대상 옆에 배타적 임시 파일을 만들고, 최종 모드를 지정하고, 쓰기와 fsync를 한 뒤 대상 위로 이름을 바꿉니다. 실패하면 임시 파일을 지우고 이전 바이트를 남깁니다.">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/atomic-write/main/docs/diagrams/write-path.ko.dark.png">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/atomic-write/main/docs/diagrams/write-path.ko.light.png" width="560" alt="새 내용은 같은 폴더의 임시 파일에 디스크까지 먼저 씁니다. 다 쓰면 파일을 한 번에 바꿉니다. 실패하면 원래 파일은 그대로 두고 임시 파일만 지웁니다. 반만 써진 파일을 읽는 일은 없습니다.">
   </picture>
 </p>
 
