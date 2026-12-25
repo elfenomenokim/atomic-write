@@ -1,6 +1,6 @@
 {
   "repo": "atomic-write",
-  "description": "A Python library that replaces a file with complete bytes, or leaves the previous bytes in place.",
+  "description": "Python library for atomic file writes: save text, bytes or JSON so an error or a killed process never leaves a half-written file.",
   "topics": [
     "atomic",
     "filesystem",
@@ -17,6 +17,8 @@
     "tests/test_atomic_write.py",
     "README.md",
     "README.ko.md",
+    "docs/reference.md",
+    "docs/ko/reference.md",
     "AGENTS.md",
     "CONTRIBUTING.md",
     "SECURITY.md",

@@ -569,3 +569,20 @@ def test_create_only_refusal_names_the_destination(tmp_path):
         write_text(target, "second", overwrite=False)
     assert caught.value.filename == str(target)
     assert target.read_text(encoding="utf-8") == "first"
+
+
+def test_a_refused_write_names_the_destination_not_the_temporary_file(tmp_path):
+    missing = tmp_path / "no-such-folder" / "state.json"
+    folder = tmp_path / "folder"
+    folder.mkdir()
+    for target in (missing, folder):
+        def staged_write():
+            with atomic_path(target) as staged:
+                staged.write("x")
+
+        for publish in (lambda: write_text(target, "x"), staged_write):
+            with pytest.raises(OSError) as caught:
+                publish()
+            assert caught.value.filename == str(target)
+            assert ".tmp" not in str(caught.value)
+    assert only_names(tmp_path) == ["folder"]

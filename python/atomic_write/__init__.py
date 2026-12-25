@@ -160,12 +160,16 @@ def _replace(source, destination, **kwargs) -> None:
             delay = min(delay * 2, 0.1)
 
 
-def _link(source, destination, **kwargs) -> None:
-    """Create-only publish; a refusal names the destination, not the temporary file."""
+@contextmanager
+def _naming(destination) -> Iterator[None]:
+    """A failure names the file the caller asked for, not the temporary one beside it."""
     try:
-        os.link(source, destination, follow_symlinks=False, **kwargs)
-    except FileExistsError as error:
-        raise FileExistsError(error.errno, error.strerror, os.fspath(destination)) from None
+        yield
+    except OSError as error:
+        if error.errno is not None:  # without one, the message would be lost
+            error.filename = destination
+            del error.filename2
+        raise
 
 
 def _check(durability, overwrite) -> None:
@@ -200,28 +204,29 @@ def _publish(
     created = False
     extra_kwargs = {} if dir_fd is None else {"src_dir_fd": dir_fd, "dst_dir_fd": dir_fd}
     try:
-        descriptor = os.open(
-            temporary,
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL,
-            0o666 if permissions is None else permissions,
-            dir_fd=dir_fd,
-        )
-        created = True
-        open_kwargs = {} if encoding is None else {"encoding": encoding, "errors": errors, "newline": newline}
-        with os.fdopen(descriptor, "wb" if encoding is None else "w", **open_kwargs) as stream:
-            if permissions is not None:
-                _set_mode(stream.fileno(), temporary, permissions)
-            written = stream.write(data)
-            stream.flush()
-            _sync_file(stream.fileno(), durability)
-        if overwrite:
-            _replace(temporary, name, **extra_kwargs)
-        else:
-            _link(temporary, name, **extra_kwargs)
-            os.unlink(temporary, dir_fd=dir_fd)
-        if durability in ("file+directory", "full"):
-            _sync_directory(directory, dir_fd)
-        return written
+        with _naming(name):
+            descriptor = os.open(
+                temporary,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                0o666 if permissions is None else permissions,
+                dir_fd=dir_fd,
+            )
+            created = True
+            open_kwargs = {} if encoding is None else {"encoding": encoding, "errors": errors, "newline": newline}
+            with os.fdopen(descriptor, "wb" if encoding is None else "w", **open_kwargs) as stream:
+                if permissions is not None:
+                    _set_mode(stream.fileno(), temporary, permissions)
+                written = stream.write(data)
+                stream.flush()
+                _sync_file(stream.fileno(), durability)
+            if overwrite:
+                _replace(temporary, name, **extra_kwargs)
+            else:
+                os.link(temporary, name, follow_symlinks=False, **extra_kwargs)
+                os.unlink(temporary, dir_fd=dir_fd)
+            if durability in ("file+directory", "full"):
+                _sync_directory(directory, dir_fd)
+            return written
     finally:
         if created:
             try:
@@ -336,12 +341,13 @@ class Staged:
         self._temporary = _temporary_name(self._name)
         self._finished = False
         permissions = _permissions(mode, self._name, dir_fd)
-        descriptor = os.open(
-            self._temporary,
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL,
-            0o666 if permissions is None else permissions,
-            dir_fd=dir_fd,
-        )
+        with _naming(self._name):
+            descriptor = os.open(
+                self._temporary,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                0o666 if permissions is None else permissions,
+                dir_fd=dir_fd,
+            )
         try:
             if permissions is not None:
                 _set_mode(descriptor, self._temporary, permissions)
@@ -379,16 +385,17 @@ class Staged:
             raise RuntimeError("staged write is already finished")
         self._finished = True
         try:
-            self.sync()
-            self.stream.close()
-            extra_kwargs = {} if self._dir_fd is None else {"src_dir_fd": self._dir_fd, "dst_dir_fd": self._dir_fd}
-            if self._overwrite:
-                _replace(self._temporary, self._name, **extra_kwargs)
-            else:
-                _link(self._temporary, self._name, **extra_kwargs)
-                os.unlink(self._temporary, dir_fd=self._dir_fd)
-            if self._durability in ("file+directory", "full"):
-                _sync_directory(self._directory, self._dir_fd)
+            with _naming(self._name):
+                self.sync()
+                self.stream.close()
+                extra_kwargs = {} if self._dir_fd is None else {"src_dir_fd": self._dir_fd, "dst_dir_fd": self._dir_fd}
+                if self._overwrite:
+                    _replace(self._temporary, self._name, **extra_kwargs)
+                else:
+                    os.link(self._temporary, self._name, follow_symlinks=False, **extra_kwargs)
+                    os.unlink(self._temporary, dir_fd=self._dir_fd)
+                if self._durability in ("file+directory", "full"):
+                    _sync_directory(self._directory, self._dir_fd)
         except BaseException:
             self.discard()
             raise

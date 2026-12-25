@@ -3,7 +3,18 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses `MAJOR.MINOR.PATCH`.
 
-## [Unreleased]
+## [0.1.3] - 2026-12-26
+
+### Fixed
+
+- A write that could not be done (missing folder, read-only folder, the target is a folder,
+  a filesystem without hard links) raised an `OSError` naming the hidden temporary file.
+  It now names the file you asked for.
+
+### Changed
+
+- README rewritten around one example; the reference, limits and comparison moved to
+  `docs/reference.md` and `docs/ko/reference.md`. The `~/...` example that failed as written is gone.
 
 ## [0.1.2] - 2026-11-20
 

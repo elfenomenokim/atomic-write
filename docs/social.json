@@ -1,13 +1,13 @@
 {
   "name": "atomic-write",
-  "sentence": "A Python library that replaces a file with complete bytes, or leaves the previous bytes in place.",
+  "sentence": "Save a file so it is never left half written.",
   "tag": "PYTHON · NO DEPENDENCIES",
   "terminal": [
-    "write_text(\"owner.lock\", \"4242\",",
-    "           overwrite=False)",
-    "write_text(\"owner.lock\", \"5151\",",
-    "           overwrite=False)",
-    "FileExistsError: owner.lock"
+    "python stop.py",
+    "stopped in the middle",
+    "{",
+    "  \"remaining\": 42",
+    "}"
   ],
   "flow": [
     "Temporary file beside the target",
